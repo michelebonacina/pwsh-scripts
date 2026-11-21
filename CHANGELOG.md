@@ -19,3 +19,7 @@ All notable changes to this project will be documented in this file, following t
 
 - Renamed the repository entry point to `pwsh-profile.ps1`. Update any `$PROFILE` line that dot-sources the old filename.
 - `mountme -List -v` now shows usernames and unmasked passwords. Use `mountme -List` to list aliases without displaying credentials.
+
+### Fixed
+
+- `goto`, `sshto`, and `mountme` now show a one-line warning for unknown `-Remove` aliases instead of an internal script location.

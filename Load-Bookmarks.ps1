@@ -57,7 +57,7 @@ if ($Group) {
     $existing = $entries.PSObject.Properties[$Name]
     if ($Remove) {
         if ($null -eq $existing) {
-            Write-Error "No bookmark named '$Name' in '$Group'."
+            Write-Warning "No bookmark named '$Name'. Use -List to see available aliases."
             return
         }
         $entries.PSObject.Properties.Remove($existing.Name)
