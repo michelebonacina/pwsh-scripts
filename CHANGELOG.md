@@ -13,3 +13,7 @@ All notable changes to this project will be documented in this file, following t
 - Example bookmark configuration and a gitignore rule for the local private `bookmarks.json`.
 - Project setup and usage documentation.
 - `-List -v` for `goto`, `sshto`, and `mountme` to show bookmark destinations without exposing network share credentials.
+
+### Changed
+
+- Renamed the repository entry point to `pwsh-profile.ps1`. Update any `$PROFILE` line that dot-sources the old filename.

@@ -5,12 +5,12 @@ A personal Windows PowerShell profile with helpers for directory bookmarks, SSH 
 ## Requirements
 
 - PowerShell 7 or Windows PowerShell 5.1.
-- [Oh My Posh](https://ohmyposh.dev/) for profile initialization. The profile currently references `C:\Users\miche\.cinnatheme.omp.json`; update that path in `Microsoft.PowerShell_profile.ps1` to use your theme.
+- [Oh My Posh](https://ohmyposh.dev/) for profile initialization. The profile currently references `C:\Users\miche\.cinnatheme.omp.json`; update that path in `pwsh-profile.ps1` to use your theme.
 - The tools needed by the commands you use: `ssh` for `sshto`, `node` and `nvm` for `nvmuse`, and Windows `net use` for `mountme`.
 
 ## Setup
 
-1. Keep `Microsoft.PowerShell_profile.ps1`, `Load-Bookmarks.ps1`, and the `commands/` directory together.
+1. Keep `pwsh-profile.ps1`, `Load-Bookmarks.ps1`, and the `commands/` directory together.
 2. Copy `bookmarks.example.json` to `bookmarks.json` in the same directory, then edit the copy with your own values:
    ```powershell
    Copy-Item .\bookmarks.example.json .\bookmarks.json
@@ -19,9 +19,9 @@ A personal Windows PowerShell profile with helpers for directory bookmarks, SSH 
 3. Configure the Oh My Posh theme path mentioned above.
 4. Load the profile in your current session, replacing the path with the location of this repository:
    ```powershell
-   . "C:\path\to\pwsh-scripts\Microsoft.PowerShell_profile.ps1"
+   . "C:\path\to\pwsh-scripts\pwsh-profile.ps1"
    ```
-   To load it in future sessions, add that dot-source command to your PowerShell `$PROFILE` file.
+   To load it in future sessions, add that dot-source command to your PowerShell `$PROFILE` file. If `$PROFILE` already loads this repository's `Microsoft.PowerShell_profile.ps1`, update the path in that line to `pwsh-profile.ps1`; don't rename `$PROFILE` itself.
 
 ## Bookmarks
 
