@@ -1,0 +1,11 @@
+{
+  "PathBookmarks": {
+    "projects": "C:\\Projects"
+  },
+  "SshServerBookmarks": {
+    "dev": "user@dev.example.com:2222"
+  },
+  "NetworkShareBookmarks": {
+    "team": "Y:|\\\\files.example.com\\Team|DOMAIN\\user|*"
+  }
+}

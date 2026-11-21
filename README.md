@@ -1,0 +1,51 @@
+# pwsh-scripts
+
+A personal Windows PowerShell profile with helpers for directory bookmarks, SSH connections, Node version switching, and network shares.
+
+## Requirements
+
+- PowerShell 7 or Windows PowerShell 5.1.
+- [Oh My Posh](https://ohmyposh.dev/) for profile initialization. The profile currently references `C:\Users\miche\.cinnatheme.omp.json`; update that path in `Microsoft.PowerShell_profile.ps1` to use your theme.
+- The tools needed by the commands you use: `ssh` for `sshto`, `node` and `nvm` for `nvmuse`, and Windows `net use` for `mountme`.
+
+## Setup
+
+1. Keep `Microsoft.PowerShell_profile.ps1`, `Load-Bookmarks.ps1`, and the `commands/` directory together.
+2. Copy `bookmarks.example.json` to `bookmarks.json` in the same directory, then edit the copy with your own values:
+   ```powershell
+   Copy-Item .\bookmarks.example.json .\bookmarks.json
+   ```
+   Run this command from the repository root. `bookmarks.json` is gitignored; keep credentials and other private values out of tracked files.
+3. Configure the Oh My Posh theme path mentioned above.
+4. Load the profile in your current session, replacing the path with the location of this repository:
+   ```powershell
+   . "C:\path\to\pwsh-scripts\Microsoft.PowerShell_profile.ps1"
+   ```
+   To load it in future sessions, add that dot-source command to your PowerShell `$PROFILE` file.
+
+## Bookmarks
+
+The example configuration defines three JSON objects whose keys are bookmark names:
+
+- `PathBookmarks`: directory paths, for example `"projects": "C:\\Projects"`.
+- `SshServerBookmarks`: SSH targets such as `user@host` or `user@host:port`.
+- `NetworkShareBookmarks`: values in the form `drive:|network_path|username|password`. The example uses `*` as the password so `net use` prompts for it.
+
+If `bookmarks.json` is missing, the bookmark lists start empty. Invalid configuration produces warnings, and invalid sections or entries are ignored. Avoid storing plaintext passwords; if used, they are kept in the local JSON and passed to `net use`.
+
+## Usage
+
+Run `helpme` to list the available commands. Each command below supports `-Help`; the bookmark-based commands also support `-List`.
+
+| Command | Description | Example |
+| --- | --- | --- |
+| `goto` | Change to a bookmarked directory. | `goto projects` |
+| `sshto` | Connect to a bookmarked SSH target. | `sshto dev` |
+| `nvmuse` | Compare the current Node version with the first line of `.nvmrc` in the current directory and run `nvm use` if needed. | `nvmuse` |
+| `mountme` | Mount a bookmarked network share, or remove its drive mapping with `-Umount`. | `mountme team` / `mountme team -Umount` |
+
+For example, use `goto -List` to list path bookmarks or `sshto -Help` for command-specific help. The bookmark names above correspond to `bookmarks.example.json`.
+
+## License
+
+No license has been specified yet.
