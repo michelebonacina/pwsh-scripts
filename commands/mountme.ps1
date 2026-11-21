@@ -4,18 +4,21 @@ function mountme {
     param(
         [string]$Name,
         [switch]$Help,
-		[switch]$List,
-		[switch]$Umount
+        [switch]$List,
+        [switch]$Umount,
+        [Alias('v')]
+        [switch]$ShowDestination
     )
 
     if ($Help) {
 		Write-Host ""
 		Write-Host "Mount specified networks share" -ForegroundColor Green
         Write-Host @"
-Usage: mountme [<Name>] [-List] [-Umount] [-Help]
+Usage: mountme [<Name>] [-List [-v]] [-Umount] [-Help]
 
   <Name>     Mount network share (e.g., 'mountme nas')
   -List      List all bookmarks
+  -v         Show drive letters and remote paths, without credentials (requires -List)
   -Umount    Remove specified network share mount point
   -Help      Show this help
 
@@ -23,9 +26,26 @@ Usage: mountme [<Name>] [-List] [-Umount] [-Help]
         return
     }
 
+    if ($ShowDestination -and -not $List) {
+        Write-Error '-v requires -List.'
+        return
+    }
+
+    $sharePattern = '^([^|]+)\|([^|]+)\|([^|]+)\|(.+)$'
     if ($List) {
         Write-Host "Available network share bookmarks:" -ForegroundColor Green
-        $NetworkShareBookmarks.Keys | Sort-Object | ForEach-Object { Write-Host "  $_" -ForegroundColor Cyan }
+        $NetworkShareBookmarks.Keys | Sort-Object | ForEach-Object {
+            $line = "  $_"
+            if ($ShowDestination) {
+                if ($NetworkShareBookmarks[$_] -match $sharePattern) {
+                    $line += " -> $($Matches[1]) $($Matches[2])"
+                }
+                else {
+                    $line += ' -> (invalid share bookmark)'
+                }
+            }
+            Write-Host $line -ForegroundColor Cyan
+        }
 		Write-Host ""
         return
     }
@@ -39,7 +59,7 @@ Usage: mountme [<Name>] [-List] [-Umount] [-Help]
     if ($NetworkShareBookmarks.ContainsKey($Name)) {
 		$target = $Global:NetworkShareBookmarks[$Name]
 
-		if ($target -match '^([^|]+)\|([^|]+)\|([^|]+)\|(.+)$') {
+		if ($target -match $sharePattern) {
 			# Matches drive:|network_path → split drive from network path
 			$localDrive = $matches[1]
 			$networkPath = $matches[2]

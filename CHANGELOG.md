@@ -12,3 +12,4 @@ All notable changes to this project will be documented in this file, following t
 - `mountme` to mount and unmount bookmarked network shares.
 - Example bookmark configuration and a gitignore rule for the local private `bookmarks.json`.
 - Project setup and usage documentation.
+- `-List -v` for `goto`, `sshto`, and `mountme` to show bookmark destinations without exposing network share credentials.

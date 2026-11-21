@@ -14,7 +14,7 @@ function helpme {
 	Write-Host "  sshto   - connect to given ssh server" -ForegroundColor Cyan
 	Write-Host "  nvmuse  - switch to configured node version" -ForegroundColor Cyan
 	Write-Host "  mountme - mount a given remote share" -ForegroundColor Cyan
-	Write-Host "Use -help for additional info"
+	Write-Host "Use -Help for additional info or -List -v to show bookmark destinations."
 	Write-Host ""
 }
 

@@ -4,26 +4,41 @@ function sshto {
     param(
         [string]$Name,
 		[switch]$Help,
-        [switch]$List
+        [switch]$List,
+        [Alias('v')]
+        [switch]$ShowDestination
     )
 
     if ($Help) {
 		Write-Host ""
 		Write-Host "Connecto to given ssh server" -ForegroundColor Green
         Write-Host @"
-Usage: sshto [<Name>] [-List] [-Help]
+Usage: sshto [<Name>] [-List [-v]] [-Help]
 
   <Name>     Connect to server (e.g., 'sshto goofy')
   -List      List all servers
+  -v         Show SSH destinations as user@host, without ports (requires -List)
   -Help      Show this help
 
 "@ -ForegroundColor Yellow
         return
     }
 
+    if ($ShowDestination -and -not $List) {
+        Write-Error '-v requires -List.'
+        return
+    }
+
     if ($List) {
         Write-Host "Available SSH servers:" -ForegroundColor Green
-        $Global:SshServerBookmarks.Keys | Sort-Object | ForEach-Object { Write-Host "  $_" -ForegroundColor Cyan }
+        $Global:SshServerBookmarks.Keys | Sort-Object | ForEach-Object {
+            $line = "  $_"
+            if ($ShowDestination) {
+                $destination = $Global:SshServerBookmarks[$_] -replace ':\d+$', ''
+                $line += " -> $destination"
+            }
+            Write-Host $line -ForegroundColor Cyan
+        }
 		Write-Host ""
         return
     }

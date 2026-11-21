@@ -44,7 +44,13 @@ Run `helpme` to list the available commands. Each command below supports `-Help`
 | `nvmuse` | Compare the current Node version with the first line of `.nvmrc` in the current directory and run `nvm use` if needed. | `nvmuse` |
 | `mountme` | Mount a bookmarked network share, or remove its drive mapping with `-Umount`. | `mountme team` / `mountme team -Umount` |
 
-For example, use `goto -List` to list path bookmarks or `sshto -Help` for command-specific help. The bookmark names above correspond to `bookmarks.example.json`.
+Use `-List` on its own to show bookmark names only, or add `-v` to show destinations:
+
+- `goto -List -v` shows folder paths.
+- `sshto -List -v` shows `user@host` without the port.
+- `mountme -List -v` shows drive letters and remote paths, never usernames or passwords.
+
+Use `sshto -Help` for command-specific help. The bookmark names above correspond to `bookmarks.example.json`.
 
 ## License
 

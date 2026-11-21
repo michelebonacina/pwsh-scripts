@@ -4,26 +4,40 @@ function goto {
     param(
         [string]$Name,
         [switch]$Help,
-		[switch]$List
+        [switch]$List,
+        [Alias('v')]
+        [switch]$ShowDestination
     )
 
     if ($Help) {
 		Write-Host ""
 		Write-Host "Go to given path directory" -ForegroundColor Green
         Write-Host @"
-Usage: goto [<Name>] [-List] [-Help]
+Usage: goto [<Name>] [-List [-v]] [-Help]
 
   <Name>     Jump to bookmark (e.g., 'goto proj')
   -List      List all bookmarks
+  -v         Show folder paths (requires -List)
   -Help      Show this help
 
 "@ -ForegroundColor Yellow
         return
     }
 
+    if ($ShowDestination -and -not $List) {
+        Write-Error '-v requires -List.'
+        return
+    }
+
     if ($List) {
         Write-Host "Available path bookmarks:" -ForegroundColor Green
-        $PathBookmarks.Keys | Sort-Object | ForEach-Object { Write-Host "  $_" -ForegroundColor Cyan }
+        $PathBookmarks.Keys | Sort-Object | ForEach-Object {
+            $line = "  $_"
+            if ($ShowDestination) {
+                $line += " -> $($PathBookmarks[$_])"
+            }
+            Write-Host $line -ForegroundColor Cyan
+        }
 		Write-Host ""
         return
     }
