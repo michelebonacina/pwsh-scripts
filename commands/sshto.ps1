@@ -1,12 +1,19 @@
 # connect to specified ssh server, using speified alias
 function sshto {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Use')]
     param(
+        [Parameter(ParameterSetName = 'Use', Position = 0)]
         [string]$Name,
-		[switch]$Help,
+        [switch]$Help,
+        [Parameter(ParameterSetName = 'Use')]
         [switch]$List,
+        [Parameter(ParameterSetName = 'Use')]
         [Alias('v')]
-        [switch]$ShowDestination
+        [switch]$ShowDestination,
+        [Parameter(ParameterSetName = 'Add', Mandatory)]
+        [switch]$Add,
+        [Parameter(ParameterSetName = 'Remove', Mandatory)]
+        [string]$Remove
     )
 
     if ($Help) {
@@ -14,13 +21,44 @@ function sshto {
 		Write-Host "Connecto to given ssh server" -ForegroundColor Green
         Write-Host @"
 Usage: sshto [<Name>] [-List [-v]] [-Help]
+       sshto -Add
+       sshto -Remove <Alias>
 
   <Name>     Connect to server (e.g., 'sshto goofy')
   -List      List all servers
   -v         Show SSH destinations as user@host, without ports (requires -List)
+  -Add       Prompt for an alias, SSH user, host, and optional port
+  -Remove    Delete the named bookmark from the configuration
   -Help      Show this help
 
 "@ -ForegroundColor Yellow
+        return
+    }
+
+    if ($Add -or $PSBoundParameters.ContainsKey('Remove')) {
+        $bookmarkScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'Load-Bookmarks.ps1'
+        if ($Add) {
+            $aliasName = (Read-Host 'Bookmark alias').Trim()
+            $sshUser = (Read-Host 'SSH username').Trim()
+            $sshHost = (Read-Host 'SSH hostname or IP address (bracket IPv6 addresses)').Trim()
+            $sshPort = (Read-Host 'SSH port (leave blank for the default)').Trim()
+            if ($sshUser -notmatch '^(?!-)[^@\s:]+$' -or $sshHost -notmatch '^(?!-)(?:[^@\s:\[\]]+|\[[0-9a-f:.]+\])$') {
+                Write-Error 'Enter an SSH username and a hostname or IP address.'
+                return
+            }
+            $destination = "$sshUser@$sshHost"
+            if ($sshPort) {
+                if ($sshPort -notmatch '^[0-9]{1,5}$' -or [int]$sshPort -lt 1 -or [int]$sshPort -gt 65535) {
+                    Write-Error 'The SSH port must be between 1 and 65535.'
+                    return
+                }
+                $destination += ":$([int]$sshPort)"
+            }
+            & $bookmarkScript -Group SshServerBookmarks -Name $aliasName -Value $destination
+        }
+        else {
+            & $bookmarkScript -Group SshServerBookmarks -Name $Remove -Remove
+        }
         return
     }
 
@@ -31,7 +69,7 @@ Usage: sshto [<Name>] [-List [-v]] [-Help]
 
     if ($List) {
         Write-Host "Available SSH servers:" -ForegroundColor Green
-        $Global:SshServerBookmarks.Keys | Sort-Object | ForEach-Object {
+        $Global:SshServerBookmarks.psbase.Keys | Sort-Object | ForEach-Object {
             $line = "  $_"
             if ($ShowDestination) {
                 $destination = $Global:SshServerBookmarks[$_] -replace ':\d+$', ''

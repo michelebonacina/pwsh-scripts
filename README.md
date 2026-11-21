@@ -11,11 +11,11 @@ A personal Windows PowerShell profile with helpers for directory bookmarks, SSH 
 ## Setup
 
 1. Keep `pwsh-profile.ps1`, `Load-Bookmarks.ps1`, and the `commands/` directory together.
-2. Copy `bookmarks.example.json` to `bookmarks.json` in the same directory, then edit the copy with your own values:
+2. To set up bookmarks by hand, copy `bookmarks.example.json` to `bookmarks.json` in the same directory, then edit the copy with your own values:
    ```powershell
    Copy-Item .\bookmarks.example.json .\bookmarks.json
    ```
-   Run this command from the repository root. `bookmarks.json` is gitignored; keep credentials and other private values out of tracked files.
+   Run this command from the repository root. You can skip this step if you prefer to create bookmarks with `-Add`. `bookmarks.json` is gitignored; keep credentials and other private values out of tracked files.
 3. Configure the Oh My Posh theme path mentioned above.
 4. Load the profile in your current session, replacing the path with the location of this repository:
    ```powershell
@@ -48,7 +48,17 @@ Use `-List` on its own to show bookmark names only, or add `-v` to show destinat
 
 - `goto -List -v` shows folder paths.
 - `sshto -List -v` shows `user@host` without the port.
-- `mountme -List -v` shows drive letters and remote paths, never usernames or passwords.
+- `mountme -List -v` shows drive letters, remote paths, usernames, and saved passwords in plain text. Use `mountme -List` in shared or recorded sessions.
+
+Use `-Add` to create a bookmark interactively or `-Remove <Alias>` to delete one:
+
+| Command | `-Add` prompts | Remove example |
+| --- | --- | --- |
+| `goto -Add` | Alias and folder path | `goto -Remove projects` |
+| `sshto -Add` | Alias, SSH username, hostname, and optional port | `sshto -Remove dev` |
+| `mountme -Add` | Alias, drive letter, UNC path, username, and password (hidden while typing) | `mountme -Remove team` |
+
+Changes are saved to `bookmarks.json` and take effect in the current session. `-Add` won't overwrite an existing alias in the same command's bookmarks. Leaving the mount password blank saves `*`, which tells `net use` to prompt when mounting. `mountme -Remove` only deletes the bookmark; use `mountme <Alias> -Umount` before removing it if you also want to disconnect the drive.
 
 Use `sshto -Help` for command-specific help. The bookmark names above correspond to `bookmarks.example.json`.
 

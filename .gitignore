@@ -1,2 +1,3 @@
-# provate files
+# Private files
 bookmarks.json
+bookmarks.json.*.tmp

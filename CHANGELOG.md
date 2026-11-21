@@ -12,8 +12,10 @@ All notable changes to this project will be documented in this file, following t
 - `mountme` to mount and unmount bookmarked network shares.
 - Example bookmark configuration and a gitignore rule for the local private `bookmarks.json`.
 - Project setup and usage documentation.
-- `-List -v` for `goto`, `sshto`, and `mountme` to show bookmark destinations without exposing network share credentials.
+- `-List -v` for `goto`, `sshto`, and `mountme` to show bookmark details.
+- Interactive `-Add` and `-Remove <Alias>` for `goto`, `sshto`, and `mountme` to update the saved bookmark configuration.
 
 ### Changed
 
 - Renamed the repository entry point to `pwsh-profile.ps1`. Update any `$PROFILE` line that dot-sources the old filename.
+- `mountme -List -v` now shows usernames and unmasked passwords. Use `mountme -List` to list aliases without displaying credentials.
