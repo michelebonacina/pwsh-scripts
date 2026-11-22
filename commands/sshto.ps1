@@ -82,7 +82,7 @@ Usage: sshto [<Name>] [-List [-v]] [-Help]
     }
 
     if (-not $Name) {
-        Write-Error "Specify a server name (e.g., 'sshto goofy') or use 'sshto -list'."
+        Write-Error "Specify a server name (e.g., 'sshto goofy') or use 'sshto -List'."
 		Write-Host ""
         return
     }
@@ -104,7 +104,7 @@ Usage: sshto [<Name>] [-List [-v]] [-Help]
 		}
 	}
     else {
-        Write-Error "No SSH server named '$Name'. Run 'sshto -list' for available servers."
+        Write-Error "No SSH server named '$Name'. Run 'sshto -List' for available servers."
 		Write-Host ""
     }
 }

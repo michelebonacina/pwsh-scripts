@@ -67,7 +67,7 @@ Usage: goto [<Name>] [-List [-v]] [-Help]
     }
 
     if (-not $Name) {
-        Write-Error "Specify a bookmark name (e.g., 'goto proj') or use 'goto --list'."
+        Write-Error "Specify a bookmark name (e.g., 'goto proj') or use 'goto -List'."
 		Write-Host ""
         return
     }
@@ -76,7 +76,7 @@ Usage: goto [<Name>] [-List [-v]] [-Help]
         Set-Location $PathBookmarks[$Name]
     }
     else {
-        Write-Error "No path bookmark named '$Name'. Run 'goto --list' for available bookmarks."
+        Write-Error "No path bookmark named '$Name'. Run 'goto -List' for available bookmarks."
 		Write-Host ""
     }
 }

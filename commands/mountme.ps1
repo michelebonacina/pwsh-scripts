@@ -97,7 +97,7 @@ Usage: mountme [<Name>] [-List [-v]] [-Umount] [-Help]
     }
 
     if (-not $Name) {
-        Write-Error "Specify a bookmark name (e.g., 'mountme nas') or use 'mountme --list'."
+        Write-Error "Specify a bookmark name (e.g., 'mountme nas') or use 'mountme -List'."
 		Write-Host ""
         return
     }
@@ -128,7 +128,7 @@ Usage: mountme [<Name>] [-List [-v]] [-Umount] [-Help]
 		}
     }
     else {
-        Write-Error "No network share bookmark named '$Name'. Run 'mountme --list' for available bookmarks."
+        Write-Error "No network share bookmark named '$Name'. Run 'mountme -List' for available bookmarks."
 		Write-Host ""
     }
 }
