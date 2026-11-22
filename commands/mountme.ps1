@@ -15,7 +15,9 @@ function mountme {
         [Parameter(ParameterSetName = 'Add', Mandatory)]
         [switch]$Add,
         [Parameter(ParameterSetName = 'Remove', Mandatory)]
-        [string]$Remove
+        [string]$Remove,
+        [Parameter(ParameterSetName = 'Active', Mandatory)]
+        [switch]$Active
     )
 
     if ($Help) {
@@ -31,10 +33,19 @@ Usage: mountme [<Name>] [-List [-v]] [-Umount] [-Help]
   -v         Show drive letters, remote paths, usernames, and unmasked passwords (requires -List)
   -Add       Prompt for an alias, drive letter, remote path, username, and password
   -Remove    Delete the named bookmark without unmounting the drive
+  -Active    List current active mount points
   -Umount    Remove specified network share mount point
   -Help      Show this help
 
 "@ -ForegroundColor Yellow
+        return
+    }
+
+    if ($Active) {
+        Write-Host "Active network share mount points:" -ForegroundColor Green
+        net use | ForEach-Object {
+            Write-Host $_
+        }
         return
     }
 
