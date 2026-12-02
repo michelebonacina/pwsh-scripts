@@ -1,4 +1,5 @@
 # connect to specified ssh server, using specified alias
+# Bookmark format: [jump1|jump2|...|]target, where each hop is user@host[:port].
 function sshto {
     [CmdletBinding(DefaultParameterSetName = 'Use')]
     param(
@@ -17,8 +18,8 @@ function sshto {
     )
 
     if ($Help) {
-		Write-Host ""
-		Write-Host "Connect to given ssh server" -ForegroundColor Green
+        Write-Host ""
+        Write-Host "Connect to given ssh server" -ForegroundColor Green
         Write-Host @"
 Usage: sshto [<Name>] [-List [-v]] [-Help]
        sshto -Add
@@ -27,9 +28,12 @@ Usage: sshto [<Name>] [-List [-v]] [-Help]
   <Name>     Connect to server (e.g., 'sshto goofy')
   -List      List all servers
   -v         Show SSH destinations as user@host, without ports (requires -List)
-  -Add       Prompt for an alias, SSH user, host, and optional port
+  -Add       Prompt for an alias, SSH user, host, and optional port, then
+             for optional ProxyJump servers (in connection order)
   -Remove    Delete the named bookmark from the configuration
   -Help      Show this help
+
+Bookmarks with jump servers run 'ssh -J U1@S1[:port],... U2@S2'.
 
 "@ -ForegroundColor Yellow
         return
@@ -38,22 +42,50 @@ Usage: sshto [<Name>] [-List [-v]] [-Help]
     if ($Add -or $PSBoundParameters.ContainsKey('Remove')) {
         $bookmarkScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'Load-Bookmarks.ps1'
         if ($Add) {
+            # Prompt for one hop; returns user@host[:port], '' when skipped, or $null when invalid.
+            $readHop = {
+                param([string]$Label, [bool]$Optional)
+                $suffix = if ($Optional) { ' (leave blank to finish)' } else { '' }
+                $sshUser = (Read-Host "$Label username$suffix").Trim()
+                if ($Optional -and -not $sshUser) {
+                    return ''
+                }
+                $sshHost = (Read-Host "$Label hostname or IP address (bracket IPv6 addresses)").Trim()
+                $sshPort = (Read-Host "$Label port (leave blank for the default)").Trim()
+                if ($sshUser -notmatch '^(?!-)[^@\s:|,]+$' -or $sshHost -notmatch '^(?!-)(?:[^@\s:|,\[\]]+|\[[0-9a-f:.]+\])$') {
+                    Write-Error "Enter a $Label username and a hostname or IP address."
+                    return $null
+                }
+                $hop = "$sshUser@$sshHost"
+                if ($sshPort) {
+                    if ($sshPort -notmatch '^[0-9]{1,5}$' -or [int]$sshPort -lt 1 -or [int]$sshPort -gt 65535) {
+                        Write-Error "The $Label port must be between 1 and 65535."
+                        return $null
+                    }
+                    $hop += ":$([int]$sshPort)"
+                }
+                return $hop
+            }
+
             $aliasName = (Read-Host 'Bookmark alias').Trim()
-            $sshUser = (Read-Host 'SSH username').Trim()
-            $sshHost = (Read-Host 'SSH hostname or IP address (bracket IPv6 addresses)').Trim()
-            $sshPort = (Read-Host 'SSH port (leave blank for the default)').Trim()
-            if ($sshUser -notmatch '^(?!-)[^@\s:]+$' -or $sshHost -notmatch '^(?!-)(?:[^@\s:\[\]]+|\[[0-9a-f:.]+\])$') {
-                Write-Error 'Enter an SSH username and a hostname or IP address.'
+            $target = & $readHop 'SSH' $false
+            if (-not $target) {
                 return
             }
-            $destination = "$sshUser@$sshHost"
-            if ($sshPort) {
-                if ($sshPort -notmatch '^[0-9]{1,5}$' -or [int]$sshPort -lt 1 -or [int]$sshPort -gt 65535) {
-                    Write-Error 'The SSH port must be between 1 and 65535.'
+
+            $jumps = @()
+            while ($true) {
+                $jump = & $readHop "Jump server $($jumps.Count + 1)" $true
+                if ($null -eq $jump) {
                     return
                 }
-                $destination += ":$([int]$sshPort)"
+                if ($jump -eq '') {
+                    break
+                }
+                $jumps += $jump
             }
+
+            $destination = (@($jumps) + $target) -join '|'
             & $bookmarkScript -Group SshServerBookmarks -Name $aliasName -Value $destination
         }
         else {
@@ -72,39 +104,50 @@ Usage: sshto [<Name>] [-List [-v]] [-Help]
         $Global:SshServerBookmarks.psbase.Keys | Sort-Object | ForEach-Object {
             $line = "  $_"
             if ($ShowDestination) {
-                $destination = $Global:SshServerBookmarks[$_] -replace ':\d+$', ''
-                $line += " -> $destination"
+                $hops = @($Global:SshServerBookmarks[$_] -split '\|' | ForEach-Object { $_.Trim() -replace ':\d+$', '' })
+                $line += " -> $($hops[-1])"
+                if ($hops.Count -gt 1) {
+                    $line += " via $($hops[0..($hops.Count - 2)] -join ', ')"
+                }
             }
             Write-Host $line -ForegroundColor Cyan
         }
-		Write-Host ""
+        Write-Host ""
         return
     }
 
     if (-not $Name) {
         Write-Error "Specify a server name (e.g., 'sshto goofy') or use 'sshto -List'."
-		Write-Host ""
+        Write-Host ""
         return
     }
 
-	if ($Global:SshServerBookmarks.ContainsKey($Name)) {
-		$target = $Global:SshServerBookmarks[$Name]
-		$portArg = @()
+    if ($Global:SshServerBookmarks.ContainsKey($Name)) {
+        $hops = @($Global:SshServerBookmarks[$Name] -split '\|' | ForEach-Object { $_.Trim() })
+        if ($hops -contains '') {
+            Write-Error "SSH bookmark '$Name' has an empty hop. Expected 'user@host[:port]' entries separated by '|'."
+            Write-Host ""
+            return
+        }
 
-		if ($target -match '^(.+):(\d+)$') {
-			# Matches user@host:port → split and add -p
-			$hostPort = $matches[1]
-			$port = $matches[2]
-			$portArg = @('-p', $port)
-			ssh @portArg $hostPort
-		}
-		else {
-			# Standard user@host
-			ssh $target
-		}
-	}
+        $sshArgs = @()
+        if ($hops.Count -gt 1) {
+            # ssh -J accepts user@host[:port] hops separated by commas.
+            $sshArgs += @('-J', ($hops[0..($hops.Count - 2)] -join ','))
+        }
+
+        $target = $hops[-1]
+        if ($target -match '^(.+):(\d+)$') {
+            # Matches user@host:port → split and add -p
+            $sshArgs += @('-p', $matches[2])
+            $target = $matches[1]
+        }
+        $sshArgs += $target
+
+        ssh @sshArgs
+    }
     else {
         Write-Error "No SSH server named '$Name'. Run 'sshto -List' for available servers."
-		Write-Host ""
+        Write-Host ""
     }
 }

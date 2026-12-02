@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file, following t
 - `-List -v` for `goto`, `sshto`, and `mountme` to show bookmark details.
 - Interactive `-Add` and `-Remove <Alias>` for `goto`, `sshto`, and `mountme` to update the saved bookmark configuration.
 - `mountme -Active` to list the currently active network share mappings via `net use`.
+- `sshto` ProxyJump support: bookmarks can list one or more jump servers (`jump@s1[:port]|user@s2[:port]`), and `sshto -Add` prompts for them.
 
 ### Changed
 

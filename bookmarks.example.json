@@ -3,7 +3,8 @@
     "projects": "C:\\Projects"
   },
   "SshServerBookmarks": {
-    "dev": "user@dev.example.com:2222"
+    "dev": "user@dev.example.com:2222",
+    "internal": "jumpuser@bastion.example.com:2200|user@internal.example.com"
   },
   "NetworkShareBookmarks": {
     "team": "Y:|\\\\files.example.com\\Team|DOMAIN\\user|*"
