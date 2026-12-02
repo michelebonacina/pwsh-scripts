@@ -42,7 +42,7 @@ Run `helpme` to list the available commands. Each command below supports `-Help`
 | `goto` | Change to a bookmarked directory. | `goto projects` |
 | `sshto` | Connect to a bookmarked SSH target. | `sshto dev` |
 | `nvmuse` | Compare the current Node version with the first line of `.nvmrc` in the current directory and run `nvm use` if needed. | `nvmuse` |
-| `mountme` | Mount a bookmarked network share, or remove its drive mapping with `-Umount`. | `mountme team` / `mountme team -Umount` |
+| `mountme` | Mount a bookmarked network share, remove its drive mapping with `-Umount`, or list active mappings with `-Active` (runs `net use`). | `mountme team` / `mountme team -Umount` / `mountme -Active` |
 
 Use `-List` on its own to show bookmark names only, or add `-v` to show destinations:
 

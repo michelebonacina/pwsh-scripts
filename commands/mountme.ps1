@@ -22,11 +22,12 @@ function mountme {
 
     if ($Help) {
 		Write-Host ""
-		Write-Host "Mount specified networks share" -ForegroundColor Green
+		Write-Host "Mount specified network share" -ForegroundColor Green
         Write-Host @"
 Usage: mountme [<Name>] [-List [-v]] [-Umount] [-Help]
        mountme -Add
        mountme -Remove <Alias>
+       mountme -Active
 
   <Name>     Mount network share (e.g., 'mountme nas')
   -List      List all bookmarks

@@ -1,4 +1,4 @@
-# connect to specified ssh server, using speified alias
+# connect to specified ssh server, using specified alias
 function sshto {
     [CmdletBinding(DefaultParameterSetName = 'Use')]
     param(
@@ -18,7 +18,7 @@ function sshto {
 
     if ($Help) {
 		Write-Host ""
-		Write-Host "Connecto to given ssh server" -ForegroundColor Green
+		Write-Host "Connect to given ssh server" -ForegroundColor Green
         Write-Host @"
 Usage: sshto [<Name>] [-List [-v]] [-Help]
        sshto -Add

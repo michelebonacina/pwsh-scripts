@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file, following t
 - Project setup and usage documentation.
 - `-List -v` for `goto`, `sshto`, and `mountme` to show bookmark details.
 - Interactive `-Add` and `-Remove <Alias>` for `goto`, `sshto`, and `mountme` to update the saved bookmark configuration.
+- `mountme -Active` to list the currently active network share mappings via `net use`.
 
 ### Changed
 
@@ -23,3 +24,4 @@ All notable changes to this project will be documented in this file, following t
 ### Fixed
 
 - `goto`, `sshto`, and `mountme` now show a one-line warning for unknown `-Remove` aliases instead of an internal script location.
+- Error messages for `goto`, `sshto`, and `mountme` now suggest `-List` instead of the invalid `--list` / `-list`.
