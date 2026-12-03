@@ -4,7 +4,8 @@
   },
   "SshServerBookmarks": {
     "dev": "user@dev.example.com:2222",
-    "internal": "jumpuser@bastion.example.com:2200|user@internal.example.com"
+    "internal": "jumpuser@bastion.example.com:2200|user@internal.example.com",
+    "service": "user@dev.example.com:2222 => 8080:service.internal.example.com:80"
   },
   "NetworkShareBookmarks": {
     "team": "Y:|\\\\files.example.com\\Team|DOMAIN\\user|*"

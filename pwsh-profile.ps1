@@ -11,7 +11,7 @@
 function helpme {
 	Write-Host "Available commands:" -ForegroundColor Green
 	Write-Host "  goto    - go to given path" -ForegroundColor Cyan
-	Write-Host "  sshto   - connect to given ssh server" -ForegroundColor Cyan
+	Write-Host "  sshto   - connect to an SSH server or open a local tunnel" -ForegroundColor Cyan
 	Write-Host "  nvmuse  - switch to configured node version" -ForegroundColor Cyan
 	Write-Host "  mountme - mount a given remote share" -ForegroundColor Cyan
 	Write-Host "Use -Add or -Remove <Alias> to edit bookmarks. Use -Help for command options."

@@ -1,4 +1,5 @@
 # Load bookmarks, or update a single entry before reloading the session tables.
+# SSH tunnel bookmarks remain strings; sshto interprets the optional ' => ' suffix.
 [CmdletBinding()]
 param(
     [ValidateSet('PathBookmarks', 'SshServerBookmarks', 'NetworkShareBookmarks')]
