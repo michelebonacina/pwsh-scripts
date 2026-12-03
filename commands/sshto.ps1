@@ -193,6 +193,10 @@ in the foreground without a remote shell; press Ctrl+C to stop it.
         }
         $sshArgs += $target
 
+        if ($bookmark.Count -eq 2) {
+            $endpoints = $forward -split ':', 2
+            Write-Host "Starting tunnel '$Name': 127.0.0.1:$($endpoints[0]) -> $($endpoints[1]) via $($hops[-1]). Press Ctrl+C to stop."
+        }
         ssh @sshArgs
     }
     else {
